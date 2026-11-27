@@ -9,7 +9,9 @@ Checked 2026-09-23. EF Core 10 is LTS until 2028-11-10.
 New data access is hand-written SQL through Dapper (or `NpgsqlCommand`), with
 migrations as plain SQL files (see *Hand-written SQL* below and
 `$HARNESS/core/database.md`). Existing EF Core code stays on EF Core until a
-migration of its own replaces it; the sections below apply to that code. Record
+migration of its own replaces it; the sections below apply to that code. A
+project with EF Core migrations keeps adding schema changes as EF Core
+migrations, under *Schema mapping (Npgsql)* and *Migrations* below. Record
 the split in `AGENTS.md`; an unexplained mix of both on the same path is an
 architecture finding.
 
@@ -47,7 +49,8 @@ architecture finding.
   save. Command interceptors still run. Confirm nothing relied on the bypassed
   ones.
 - Concurrency: a concurrency token (`rowversion` on SQL Server, `xmin` on
-  PostgreSQL) for entities several users edit; handle
+  PostgreSQL, mapped as a `uint` property with `IsRowVersion()`) for entities
+  several users edit; handle
   `DbUpdateConcurrencyException` deliberately.
 - `DbContext` is scoped and not thread-safe. No parallel queries on one context.
 
@@ -55,7 +58,8 @@ architecture finding.
 
 - Create with `dotnet ef migrations add <Name>` and **read the generated
   migration**: `DropColumn`, `DropTable`, `RenameColumn`, `AlterColumn` (type or
-  nullability), data loss warnings.
+  nullability), data loss warnings. EF can generate a drop and recreate of a
+  column where the intent was a rename.
 - CI gate: `dotnet ef migrations has-pending-model-changes`.
 - Review the SQL: `dotnet ef migrations script <from> <to> --idempotent`.
 - Destructive changes follow expand-contract (`$HARNESS/core/lifecycle.md`).
@@ -76,8 +80,9 @@ architecture finding.
   JSON over raw `jsonb` strings when the shape is known.
 - Advisory locks (`pg_advisory_xact_lock`) for cross-instance mutual exclusion,
   scoped to a transaction.
-- Enums: map closed sets to native PostgreSQL enum types (below); never rely on
-  integer order in data that outlives the code.
+- Enums: store value lists as chosen in `$HARNESS/core/database.md`
+  (*Recurring decisions*); never rely on integer order in data that outlives
+  the code.
 - Adding a column with a volatile default rewrites the table; a constant default
   does not (PostgreSQL 11+). Create indexes on large tables with
   `CREATE INDEX CONCURRENTLY` in a raw SQL migration step outside a transaction.
@@ -86,11 +91,11 @@ architecture finding.
 
 The DDL for enums, side tables, triggers, and views is in
 `$HARNESS/core/database.md`; it lives in numbered `.sql` migration files applied
-by a pipeline step (DbUp, Flyway, or dbmate), not at startup. Map the native
-enum once and bind every value as a parameter:
+by a pipeline step (DbUp, Flyway, or dbmate), not at startup. When the proposal
+chose a native enum, map it once; bind every value as a parameter:
 
 ```csharp
-// Program.cs
+// Program.cs, only for a native enum type
 dataSourceBuilder.MapEnum<OrderStatus>("order_status");
 
 // Repository: a side table read with one query, parameters bound
@@ -102,8 +107,27 @@ var channels = await connection.QueryAsync<OfferChannel>(
     new CommandDefinition(sql, new { offerId }, cancellationToken: ct));
 ```
 
-Read shapes come from views (`SELECT ... FROM offer_totals`). Test each
-constraint and trigger against a Testcontainers PostgreSQL by violating it.
+Test each constraint and trigger against a Testcontainers PostgreSQL by violating it.
+
+### Schema mapping (Npgsql)
+
+Applies when the project uses EF Core. Confirm the behavior in the installed
+version before stating anything about the API.
+
+- Names: `EFCore.NamingConventions` with `UseSnakeCaseNamingConvention()`, if
+  the project has no convention yet.
+- Identity: the Npgsql default is `BY DEFAULT`; use `UseIdentityAlwaysColumn()`
+  for `ALWAYS`.
+- Enum as text: `HasConversion<string>()` plus `HasCheckConstraint` with the
+  values.
+- Delete behavior: declare `OnDelete` explicitly on every relationship; do not
+  rely on the implicit cascade.
+- Length and requiredness: configure them in the mapping, consistent with the
+  nullability of the C# type.
+- `CREATE INDEX CONCURRENTLY` and `VALIDATE CONSTRAINT`:
+  `migrationBuilder.Sql(..., suppressTransaction: true)`.
+- One migration per logical change. Do not edit a migration already applied in
+  a shared environment.
 
 ## SQL Server
 

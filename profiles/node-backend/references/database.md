@@ -1,8 +1,9 @@
 # Database access: PostgreSQL with hand-written SQL
 
 Rules live in `$HARNESS/core/database.md`: PostgreSQL by default, hand-written
-SQL instead of an ORM, native enum types for closed sets, side tables for
-multi-value fields, and constraints, triggers, and views for the rest. The DDL
+SQL instead of an ORM, value lists and option sets chosen from its *Recurring
+decisions*, constraints always, and triggers and views when the requirement
+appears. Schema changes go through the `database-modeling` skill. The DDL
 example is there; this file covers the Node side.
 
 ## Driver and queries
@@ -24,8 +25,9 @@ const channels = await sql<OfferChannel[]>`
   FROM offer_channels WHERE offer_id = ${offerId}`;
 ```
 
-Native enums arrive as strings; validate them at the boundary and type them as a
-union (`'pending' | 'paid' | 'cancelled'`). Read shapes come from views.
+Value-list columns (`text` + `CHECK` or a native enum) arrive as strings;
+validate them at the boundary and type them as a union
+(`'pending' | 'paid' | 'cancelled'`).
 
 ## Migrations
 

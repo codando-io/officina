@@ -9,6 +9,50 @@ steps: what to rename, move, or decide.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-28
+
+### Added
+
+- `database-modeling` skill: any schema change (table, column, key, constraint,
+  index, enum, migration) stops at a proposal with types, nullability, named
+  constraints, indexes with the query that justifies each, options with their
+  cost, and flagged deviations. Nothing is written before the user's explicit
+  approval, and no migration is applied without confirmation for that
+  execution. `core/policy.md` points to it. Admitted without a named incident,
+  as an exception to the admission rule; the skill cap rises from 13 to 14.
+- `core/database.md`: modeling principles (3NF, constraints for every
+  invariant, surrogate PK plus `UNIQUE` natural key, patterns to avoid),
+  PostgreSQL types and index rules, safe migrations on tables with data, and
+  the recurring decisions (value lists, option sets, subtypes, hierarchy, soft
+  delete, history, outbox, multi-tenant).
+- `dotnet-backend/references/efcore.md`: *Schema mapping (Npgsql)* (snake_case
+  naming, identity `ALWAYS`, enum as text with a check, explicit `OnDelete`,
+  `xmin`, `suppressTransaction` for concurrent DDL, one migration per change).
+
+### Changed
+
+- Value lists default to `text` + `CHECK` when they change only by deploy; a
+  native enum is for when ordering or a strong type matters, and a lookup table
+  for lists that change at runtime.
+- Multi-value fields choose from boolean columns, a junction table, `text[]`
+  with GIN, or (rarely) a bitmask, instead of always a side table.
+- Triggers and views are proposed when the requirement appears, not
+  proactively; materialized views only with a measured cost. Constraints are
+  still suggested every time.
+- A project that already uses EF Core migrations keeps adding schema changes as
+  EF Core migrations; hand-written SQL migrations remain the default for new
+  projects and other ORMs.
+
+### Migration
+
+1. Set `harness: "0.7"` in `.engineering/harness.yaml`.
+2. Nothing else is required. A project that relied on native enums as the
+   default keeps its existing types; the new default applies to new lists.
+
+On each machine: `claude plugin marketplace update engineering-harness`, then
+`claude plugin update eng@engineering-harness` for each scope where it is
+installed.
+
 ## [0.6.0] - 2026-11-20
 
 ### Added

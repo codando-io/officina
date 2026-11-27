@@ -11,7 +11,7 @@ servidor, banco de dados nem CLI.
 ```text
 engineering-harness                       seu projeto
 ├── core/        policy e ciclo de vida   ├── AGENTS.md            contexto do projeto
-├── skills/      13 procedimentos         ├── CLAUDE.md            @AGENTS.md
+├── skills/      14 procedimentos         ├── CLAUDE.md            @AGENTS.md
 ├── profiles/    conhecimento de stack    ├── .claude/settings.json  habilita o plugin
 ├── templates/   arquivos de projeto      ├── docs/adr/            decisões
 ├── bin/         context loader           └── .engineering/
@@ -35,11 +35,13 @@ engineering-harness                       seu projeto
 | `architecture-audit` | Problemas que nenhum PR mostra; modernização |
 | `dependency-update` | Atualização em lote com piso de supply chain; upgrades de plataforma |
 | `observability` | Instrumentar ou auditar OpenTelemetry |
+| `database-modeling` | Mudança de schema: proposta com tabelas, constraints e índices, aprovação explícita antes de qualquer código, SQL da migração mostrado antes de aplicar |
 | `release` | Cortar versão (só quando pedido) |
 | `adopt` | Adotar, atualizar ou checar o harness num projeto (só quando pedido) |
 
 No Claude Code: `/eng:investigate`, `/eng:review`, etc. O agente também escolhe
-as nove primeiras sozinho pela descrição.
+sozinho, pela descrição, todas menos `architecture-audit`, `dependency-update`,
+`release` e `adopt`.
 
 ## Adotar num projeto (Claude Code)
 

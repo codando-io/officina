@@ -165,7 +165,7 @@ Delivery:
 | File | Used by |
 |---|---|
 | `references/csharp.md` | `implement`, `review`, `architecture-audit` (modernization) |
-| `references/efcore.md` | `plan`, `implement`, `review` on data access changes (rules in the database: PostgreSQL section) |
+| `references/efcore.md` | `database-modeling`, `plan`, `implement`, `review` on data access changes (schema mapping: *Schema mapping (Npgsql)*) |
 | `references/platform.md` | `plan`, `dependency-update` (platform mode), `architecture-audit` |
 | `references/currency.md` | `dependency-update`, `architecture-audit` (modernization), `security-audit` |
 | `references/modernization.md` | `architecture-audit` (modernization), `plan` for migrations |

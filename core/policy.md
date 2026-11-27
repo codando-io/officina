@@ -31,8 +31,12 @@ repository's own evidence contradicts a rule here, say so and follow the evidenc
 - Preserve public contracts (HTTP APIs, message schemas, DB schemas, package
   APIs) unless the task is to change them.
 - Data rules go in the database when it can enforce them: PostgreSQL by default,
-  enumerated types, side tables for multi-value fields, constraints, triggers,
-  views. Details: `$HARNESS/core/database.md`.
+  constraints always, triggers and views when the requirement appears. Details:
+  `$HARNESS/core/database.md`.
+- Before creating or changing any part of a schema (table, column, key,
+  constraint, index, enum, migration), run the `database-modeling` skill. No
+  entity, mapping, or migration is written without the user's explicit
+  approval of the proposal, and no migration is applied without confirmation.
 
 ## Fix at the highest layer
 
