@@ -31,6 +31,16 @@ claude plugin marketplace add codando-io/officina
 claude plugin install eng@engineering-harness
 ```
 
+Third-party marketplaces do not auto-update by default. Turn it on once per
+machine so new versions arrive without `claude plugin update`: set
+`"autoUpdate": true` on the `engineering-harness` entry of
+`extraKnownMarketplaces` in `~/.claude/settings.json`, or toggle it in `/plugin`,
+*Marketplaces* tab. Claude Code then refreshes the marketplace in the background
+after the first message of a session; the new version loads with
+`/reload-plugins` or on the next launch. The project template sets the same key;
+the documentation does not say whether a project file turns it on for
+collaborators, so each machine still sets it.
+
 From a local checkout, for harness development:
 
 ```bash

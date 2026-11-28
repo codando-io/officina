@@ -17,8 +17,8 @@ project already has: merge into it and show the diff.
 Pick from the arguments or the repository state:
 
 - **adopt**: `.engineering/harness.yaml` does not exist.
-- **upgrade**: it exists and declares an older harness line than
-  `$HARNESS/VERSION`.
+- **upgrade**: it exists and the session context warns that a newer release
+  lists migration steps for the project.
 - **check**: it exists and matches; verify the setup is still correct.
 
 ## Adopt
@@ -35,7 +35,7 @@ If the working tree has uncommitted changes, stop and ask before starting.
    not force one.
 3. **Create `.engineering/`** from the templates:
    - `harness.yaml` from `$HARNESS/templates/harness.yaml`: the current harness
-     line (major.minor of `$HARNESS/VERSION` while in 0.x), the profiles, the ADR
+     line (the major of `$HARNESS/VERSION`), the profiles, the ADR
      directory actually used (default `docs/adr`).
    - `memory/INDEX.md` from `$HARNESS/templates/memory-index.md`, and empty
      `memory/gotchas/` and `memory/discoveries/` directories (keep them with
@@ -95,11 +95,13 @@ If the working tree has uncommitted changes, stop and ask before starting.
 ## Upgrade
 
 1. Read the `$HARNESS/CHANGELOG.md` entries between the project's line and the
-   current version. Apply each *Migration* section in order.
+   current version. Apply each *Migration* section in order; one that starts
+   with "None" has nothing to apply.
 2. Mechanical changes (renamed keys, moved files): apply them.
 3. Changes that need judgment (a changed override semantic, a removed skill the
    project's overrides reference): list them and ask.
-4. Update `harness:` in `.engineering/harness.yaml`. Run the verification step.
+4. Set `harness:` in `.engineering/harness.yaml` to the current line (the
+   major of `$HARNESS/VERSION`). Run the verification step.
 5. One commit: `chore: upgrade engineering harness to vX.Y`.
 
 ## Check

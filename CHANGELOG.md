@@ -9,6 +9,37 @@ steps: what to rename, move, or decide.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-28
+
+### Changed
+
+- Projects declare the major: `harness: "1"`. From 1.0 on, only a major release
+  may ask a project to act, so minors and patches never require touching
+  `.engineering/harness.yaml`. A test rejects migration steps in a 1.x minor or
+  patch.
+- The session context warns about an older `harness:` line only when a later
+  release lists migration steps. A *Migration* section that starts with "None"
+  lists none; 0.5.0, 0.6.0, and 0.7.0 now say "None", since their only step was
+  bumping the line.
+- `adopt` upgrades from that warning, sets the major, and skips "None"
+  sections.
+
+### Added
+
+- `templates/claude-settings.json` sets `"autoUpdate": true` on the
+  `engineering-harness` marketplace, and `docs/claude-code.md` shows how to turn
+  auto-update on per machine, so new versions arrive without
+  `claude plugin update`.
+
+### Migration
+
+None. A project on 0.4 or later sees no warning. A project on 0.3 or earlier is
+warned about the releases with steps it has not applied; `adopt` applies them
+and sets `harness: "1"`.
+
+On each machine, once: set `"autoUpdate": true` on the `engineering-harness`
+entry of `extraKnownMarketplaces` in `~/.claude/settings.json`.
+
 ## [0.7.0] - 2026-11-28
 
 ### Added
@@ -45,9 +76,8 @@ steps: what to rename, move, or decide.
 
 ### Migration
 
-1. Set `harness: "0.7"` in `.engineering/harness.yaml`.
-2. Nothing else is required. A project that relied on native enums as the
-   default keeps its existing types; the new default applies to new lists.
+None. A project that relied on native enums as the default keeps its existing
+types; the new default applies to new lists.
 
 On each machine: `claude plugin marketplace update engineering-harness`, then
 `claude plugin update eng@engineering-harness` for each scope where it is
@@ -67,11 +97,10 @@ installed.
 
 ### Migration
 
-1. Set `harness: "0.6"` in `.engineering/harness.yaml`.
-2. Nothing else is required. The database rules arrive with the plugin update,
-   and no existing code has to change. A project with an ORM keeps it for the
-   code that exists; record the split in `AGENTS.md`. A project that wants a
-   different rule adds `.engineering/overrides/` for the skill concerned.
+None. The database rules arrive with the plugin update, and no existing code
+has to change. A project with an ORM keeps it for the code that exists; record
+the split in `AGENTS.md`. A project that wants a different rule adds
+`.engineering/overrides/` for the skill concerned.
 
 On each machine: `claude plugin marketplace update engineering-harness`, then
 `claude plugin update eng@engineering-harness` for each scope where it is
@@ -136,10 +165,9 @@ being skipped.
 
 ### Migration
 
-1. Set `harness: "0.5"` in `.engineering/harness.yaml`.
-2. Nothing else is required. `start` and the `Stop` hook arrive with the
-   plugin update. A project that wants a different security gate or best-practices
-   gate adds `.engineering/overrides/start.md`.
+None. `start` and the `Stop` hook arrive with the plugin update. A project that
+wants a different security gate or best-practices gate adds
+`.engineering/overrides/start.md`.
 
 On each machine: `claude plugin marketplace update engineering-harness`, then
 `claude plugin update eng@engineering-harness` for each scope where it is

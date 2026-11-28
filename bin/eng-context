@@ -99,7 +99,25 @@ if [ -z "$declared" ]; then
 elif [ "$declared" != "$current_line" ]; then
   newer=$(printf '%s\n%s\n' "$declared" "$current_line" | sort -t. -k1,1n -k2,2n | tail -1)
   if [ "$newer" = "$current_line" ]; then
-    warn "project was adopted against harness $declared; installed harness is $version. Read \`\$HARNESS/CHANGELOG.md\` migration notes; the user can run the \`adopt\` skill to upgrade."
+    # An older line needs attention only when a release after it lists
+    # migration steps; a *Migration* section that starts with "None" lists none.
+    pending=$(awk -v declared="$declared" '
+      function line_of(v,  p) { split(v, p, "."); return p[1] == "0" ? p[1] "." p[2] : p[1] }
+      function after(x, y,  a, b) {
+        split(x, a, "."); split(y, b, ".")
+        if (a[1] + 0 != b[1] + 0) return a[1] + 0 > b[1] + 0
+        return a[2] + 0 > b[2] + 0
+      }
+      function flush() {
+        if (v != "" && v != "Unreleased" && first != "" && first !~ /^None/ && after(line_of(v), declared))
+          out = v (out == "" ? "" : ", ") out
+      }
+      /^## \[/ { flush(); v = $2; gsub(/\[|\]/, "", v); mig = 0; first = ""; next }
+      /^#+ / { mig = ($0 ~ /^### Migration/); next }
+      mig && first == "" && NF { first = $0 }
+      END { flush(); print out }
+    ' "$harness/CHANGELOG.md" | tr -d '\r')
+    [ -n "$pending" ] && warn "project declares harness $declared; installed harness is $version, and these releases list migration steps for the project: $pending. Read their *Migration* sections in \`\$HARNESS/CHANGELOG.md\`; the user can run the \`adopt\` skill to upgrade."
   else
     warn "project expects harness $declared; installed harness is $version. Update the harness installation."
   fi

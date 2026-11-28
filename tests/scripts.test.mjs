@@ -73,7 +73,22 @@ test('eng-context warns when the project is on an older harness line', () => {
   const dir = project({ yaml: 'harness: "0.0"\nprofiles: [dotnet-angular]\nadr_dir: docs/adr\n' });
   const { code, out } = run('bin/eng-context', ['--check', dir]);
   assert.equal(code, 1);
-  assert.ok(out.includes(`project was adopted against harness 0.0; installed harness is ${version}`));
+  assert.ok(out.includes(`project declares harness 0.0; installed harness is ${version}`));
+  assert.ok(out.includes('0.2.0, 0.3.0, 0.4.0'), 'lists each release with migration steps, oldest first');
+});
+
+test('eng-context lists only the releases with steps after the declared line', () => {
+  const { code, out } = run('bin/eng-context', ['--check', project({ yaml: 'harness: "0.3"\nprofiles: []\n' })]);
+  assert.equal(code, 1);
+  assert.ok(/migration steps for the project: 0\.4\.0\./.test(out), out);
+});
+
+test('eng-context stays quiet when the releases after the line have no steps', () => {
+  for (const declared of ['0.4', '0.6', '1']) {
+    const { code, out } = run('bin/eng-context', ['--check', project({ yaml: `harness: "${declared}"\nprofiles: []\n` })]);
+    assert.equal(code, 0, `harness ${declared}: ${out}`);
+    assert.ok(!out.includes('WARNING'), out);
+  }
 });
 
 test('eng-context warns when the project expects a newer harness', () => {

@@ -4,7 +4,8 @@
       "source": {
         "source": "github",
         "repo": "codando-io/officina"
-      }
+      },
+      "autoUpdate": true
     }
   },
   "enabledPlugins": {

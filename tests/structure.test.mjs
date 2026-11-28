@@ -133,6 +133,17 @@ test('version is consistent across VERSION, plugin manifest, and changelog', () 
   }
 });
 
+test('from 1.0, only a major release lists migration steps for projects', () => {
+  const sections = read('CHANGELOG.md').split(/^## \[/m).slice(1);
+  for (const section of sections) {
+    const v = section.slice(0, section.indexOf(']'));
+    const m = /^### Migration\n+(.*)$/m.exec(section);
+    if (!/^\d+\.\d+\.\d+$/.test(v) || !m || /^None/.test(m[1])) continue;
+    const [major, minor, patch] = v.split('.').map(Number);
+    if (major >= 1) assert.ok(minor === 0 && patch === 0, `${v} lists migration steps; only a major may`);
+  }
+});
+
 test('the plugin wires the context loader', () => {
   const plugin = JSON.parse(read('.claude-plugin/plugin.json'));
   const marketplace = JSON.parse(read('.claude-plugin/marketplace.json'));

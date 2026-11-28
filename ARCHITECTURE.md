@@ -405,16 +405,18 @@ diff de um override fica legível no PR.
   número (o Claude Code usa esse campo para decidir atualizações);
   `marketplace.json` não repete. Um teste impede divergência.
 - **Em 0.x, minor é breaking.** O projeto declara a linha (`harness: "0.1"`). A
-  partir de 1.0, declara só o major (`harness: "1"`).
+  partir de 1.0, declara só o major (`harness: "1"`), e só uma versão major pode
+  pedir passos ao projeto (um teste verifica).
 - **O que é breaking:** renomear ou remover skill, mudar o formato de
   `harness.yaml`, overrides ou memória, mudar semântica de override. Adicionar
   skill ou regra compatível é minor (a partir de 1.0) ou patch.
-- **CHANGELOG com seção "Migration"** em toda versão breaking. É a entrada do
-  `adopt` no modo upgrade.
+- **CHANGELOG com seção "Migration"** só quando o projeto precisa agir; "None"
+  quando não precisa. É a entrada do `adopt` no modo upgrade.
 - **Tags anotadas** `vX.Y.Z` com testes verdes no SHA da tag (a mesma regra que a
   skill `release` aplica aos projetos).
 - **Compatibilidade verificada em tempo de sessão.** O loader compara a linha do
-  projeto com a versão instalada e avisa se divergem. O plugin é instalado por
+  projeto com a versão instalada e avisa só quando alguma versão posterior à
+  linha do projeto lista passos de migração. O plugin é instalado por
   usuário, não por projeto, então um projeto não consegue fixar a versão do plugin
   sozinho. O aviso é o mecanismo honesto.
 

@@ -85,7 +85,11 @@ bump accordingly and write the Migration section.
 2. Classify changes: breaking (renamed/removed skill, changed project file
    format or override semantics), addition, fix.
 3. Bump `VERSION` and `.claude-plugin/plugin.json` together (a test checks), move
-   `Unreleased` to the new version in `CHANGELOG.md`, write **Migration** for
-   breaking changes.
+   `Unreleased` to the new version in `CHANGELOG.md`. Write **Migration** only
+   when projects must act, as numbered steps; otherwise leave it out or start it
+   with "None". The session context warns projects only about releases whose
+   Migration lists steps. A release with steps is a major (from 1.0; a test
+   checks): projects declare the major and never touch `harness.yaml` for minors
+   and patches.
 4. Commit, wait for green CI on that SHA, then `git tag -a vX.Y.Z`.
 5. Never move or recreate a published tag.
